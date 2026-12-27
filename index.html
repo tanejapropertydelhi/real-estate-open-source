@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Taneja Property CRM</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f5f8;color:#172337;font:15px Arial,sans-serif}header{background:#14243a;color:white;padding:20px}header b{letter-spacing:2px}header small{display:block;color:#cbd5e1;margin-top:5px}main{max-width:1100px;margin:28px auto;padding:0 16px}h1{margin:0 0 6px}.muted{color:#64748b}.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:20px 0}.card{background:white;border:1px solid #e2e8f0;border-radius:12px;padding:18px}.stats strong{display:block;font-size:28px;margin-top:8px}.layout{display:grid;grid-template-columns:320px 1fr;gap:14px}h2{font-size:18px;margin:0 0 16px}label{display:block;font-size:12px;color:#475569;margin:12px 0 5px}input,select{width:100%;padding:11px;border:1px solid #cbd5e1;border-radius:8px;font-size:14px}button{padding:11px 14px;border:0;border-radius:8px;background:#14243a;color:white;font-weight:bold;cursor:pointer}.submit{width:100%;margin-top:14px}.toolbar{display:flex;gap:8px;margin-bottom:12px}.toolbar input{flex:1}table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;padding:10px 7px;border-bottom:1px solid #e2e8f0}th{color:#64748b;font-size:11px}.pill{background:#eaf0f7;padding:4px 8px;border-radius:20px}.note{font-size:12px;color:#64748b;line-height:1.5}@media(max-width:760px){.stats{grid-template-columns:repeat(2,1fr)}.layout{grid-template-columns:1fr}}@media(max-width:430px){table{font-size:11px}th,td{padding:8px 4px}}
+</style></head>
+<body>
+<header><b>TANEJA PROPERTY</b><small>DELHI · REAL ESTATE CRM</small></header>
+<main><h1>Dashboard</h1><div class="muted">Enquiry management workspace · Prototype</div>
+<section class="stats">
+<div class="card">Total Leads<strong id="total">0</strong></div><div class="card">Rent Leads<strong id="rent">0</strong></div><div class="card">Sale Leads<strong id="sale">0</strong></div><div class="card">Follow-ups Due<strong id="due">0</strong></div>
+</section>
+<section class="layout"><div class="card"><h2>Add New Lead</h2><form id="form">
+<label>Client name *</label><input id="name" required placeholder="Client name">
+<label>Mobile number *</label><input id="phone" required inputmode="tel" placeholder="Mobile number">
+<label>Requirement</label><select id="kind"><option>Rent</option><option>Sale</option></select>
+<label>Area</label><input id="area" placeholder="Shastri Nagar">
+<label>Budget</label><input id="budget" placeholder="₹20,000 / ₹70 lakh">
+<label>Next follow-up</label><input id="date" type="date">
+<label>Assigned employee</label><select id="employee"><option>Admin</option><option>Employee 1</option><option>Employee 2</option><option>Employee 3</option><option>Employee 4</option><option>Employee 5</option></select>
+<button class="submit">Save Lead</button></form><p class="note">Demo only: records stay in this browser on this device. No shared database or employee login yet. Do not enter real customer data.</p></div>
+<div class="card"><h2>Client Enquiries</h2><div class="toolbar"><input id="search" placeholder="Search client, phone or area"><button type="button" id="clear">Clear</button></div><div style="overflow-x:auto"><table><thead><tr><th>Client</th><th>Need</th><th>Area / Budget</th><th>Follow-up</th><th>Assigned</th></tr></thead><tbody id="rows"></tbody></table></div></div></section></main>
+<script>
+const key='taneja-crm-demo';let leads=[];try{leads=JSON.parse(localStorage.getItem(key)||'[]')}catch(e){}
+const el=id=>document.getElementById(id);const esc=s=>String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function render(){el('total').textContent=leads.length;el('rent').textContent=leads.filter(x=>x.kind==='Rent').length;el('sale').textContent=leads.filter(x=>x.kind==='Sale').length;let today=new Date().toISOString().slice(0,10);el('due').textContent=leads.filter(x=>x.date&&x.date<=today).length;let q=el('search').value.toLowerCase();let a=leads.filter(x=>(x.name+' '+x.phone+' '+x.area).toLowerCase().includes(q));el('rows').innerHTML=a.length?a.map(x=>'<tr><td><b>'+esc(x.name)+'</b><br>'+esc(x.phone)+'</td><td><span class="pill">'+esc(x.kind)+'</span></td><td>'+esc(x.area)+'<br>'+esc(x.budget)+'</td><td>'+esc(x.date||'—')+'</td><td>'+esc(x.employee)+'</td></tr>').join(''):'<tr><td colspan="5" class="muted">No leads yet. Add your first enquiry.</td></tr>'}
+el('form').addEventListener('submit',e=>{e.preventDefault();leads.unshift({name:el('name').value.trim(),phone:el('phone').value.trim(),kind:el('kind').value,area:el('area').value.trim(),budget:el('budget').value.trim(),date:el('date').value,employee:el('employee').value});localStorage.setItem(key,JSON.stringify(leads));e.target.reset();render()});el('search').addEventListener('input',render);el('clear').addEventListener('click',()=>{if(confirm('Clear demo leads stored in this browser?')){leads=[];localStorage.removeItem(key);render()}});render();
+</script></body></html>
